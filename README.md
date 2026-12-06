@@ -33,7 +33,7 @@ Building a new AI agent usually means: editing YAML configs, cherry-picking tool
 
 2. **Kanban Task Router** — When a task hits the board, Smith receives it first, analyzes the task type, checks existing profiles, and routes it to the best-fit agent — creating a new one only if no suitable profile exists.
 
-3. **Template Engine** — Start from pre-built profile templates (coder, researcher, writer, devops, data-analyst, monitor) instead of configuring from scratch. Customize or create your own templates.
+3. **Template Engine** — Start from pre-built profile templates (coder, researcher, writer, devops, data-analyst, monitor, referee) instead of configuring from scratch. Customize or create your own templates.
 
 4. **Team Manager** — View your entire profile fleet at a glance. Scale up busy profiles, retire idle ones, rebalance tasks, and track productivity per profile.
 
@@ -153,7 +153,7 @@ Smith will:
 ```bash
 # List available templates
 smith chat -q "list templates"
-# → coder, researcher, writer, devops, data-analyst, monitor
+# → coder, researcher, writer, devops, data-analyst, monitor, referee
 
 # Create a profile from a template
 smith chat -q "create a coder profile from template"
@@ -171,6 +171,60 @@ smith chat -q "create a researcher profile named rx from template"
 | `devops` | terminal, file, cronjob | github-operations, kanban | Deployments, CI/CD, infrastructure |
 | `data-analyst` | terminal, file, code_execution, vision | jupyter-live-kernel | Data analysis, visualization |
 | `monitor` | terminal, cronjob, web | kanban | Service monitoring, alerting |
+| `referee` | terminal, file, code_execution, web, vision | kanban, referee-review | Independent verification of task acceptance criteria |
+
+### Referee Verification Mode — Acceptance Criteria
+
+Every routed task ends with an **acceptance criteria** section. The executor's
+job is to satisfy them; the **referee's** job is to check — independently —
+that they actually were. The executor never grades itself.
+
+```text
+worker finishes work
+      │
+      ▼
+hermes kanban request-review TASK_ID \
+  --summary "what I did and how I verified it" \
+  --reviewer referee
+      │
+      ▼
+referee (spawned by the dispatcher in `review` state)
+  · reads the task, its criteria, the worker's summary and log
+  · re-runs the checks where possible — evidence, not assertion
+      │
+      ├── all criteria pass ──► hermes kanban complete TASK_ID
+      │                          (verdict report in the summary/comment)
+      │
+      └── any criterion fails ─► hermes kanban request-changes TASK_ID
+                                  "FAIL <criterion>: <reason>"
+          · 3 consecutive red cycles ─► hermes kanban block TASK_ID
+            --kind needs_input (a human takes over)
+```
+
+Referee rules, distilled from the *Del chat al árbitro* methodology:
+
+- **Evidence before assertion** — a criterion passes only with checkable
+  evidence (command + output + exit code, file path + content, counts).
+  "I ran the tests and they pass" is not evidence.
+- **Reproduce** — the referee re-runs the checks; an unreproducible check
+  is not a pass.
+- **Strictest wins** — when checks disagree, the strictest decides; doubt
+  is a fail.
+- **Never fix** — the referee does not edit the work. It only reports.
+- **3 red cycles → human** — a persistent failure is blocked for a person,
+  not sent back forever.
+- **Explicit verdicts** — every verdict is written as a task comment
+  (append-only registry); a verdict that isn't written didn't happen.
+
+See `smith/skills/referee-review/SKILL.md` for the full workflow and
+`smith/skills/referee-review/references/verification-protocol.md` for the
+protocol behind the rules.
+
+> **Prerequisite:** Hermes's review lane always preloads the `sdlc-review`
+> skill for the reviewer. The `referee` template includes it in its skills
+> list; a reviewer profile without it crashes with
+> `kanban_skills_unavailable` before the referee runs. Confirm with
+> `hermes -p referee skills list | grep sdlc-review`.
 
 ### Team Manager Mode — Fleet Overview
 
@@ -213,6 +267,7 @@ smith chat -q "I need an agent to monitor GitHub issues and auto-assign them"
 | Automation | terminal, cronjob | Safety-first, verify before applying |
 | Data | terminal, file, code_execution, vision | Accuracy, visualization |
 | DevOps | terminal, file | Infrastructure as code |
+| Verification | terminal, file, code_execution, web, vision | Evidence-first, never fix the work |
 
 ## Manual Install
 
@@ -268,8 +323,12 @@ hermes-smith/
 │   │   │       └── kanban-routing-details.md # Command reference + test log
 │   │   └── smith-team/
 │   │       └── SKILL.md                     # Team management (fleet, scaling, analytics)
+│   │   └── referee-review/
+│   │       ├── SKILL.md                     # Acceptance-criteria verification workflow
+│   │       └── references/
+│   │           └── verification-protocol.md # Referee protocol (evidence, cycles, escalation)
 │   └── templates/
-│       ├── profiles.yaml                    # 6 pre-built profile templates
+│       ├── profiles.yaml                    # 7 pre-built profile templates
 │       └── skill-recommendations.yaml       # Task-to-skill matching rules
 ├── install.sh                               # Automated install script
 ├── README.md

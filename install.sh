@@ -71,13 +71,21 @@ mkdir -p "${TEAM_DIR}"
 cp "${SMITH_SRC}/skills/smith-team/SKILL.md" "${TEAM_DIR}/SKILL.md" 2>/dev/null || true
 echo "✓ smith-team skill copied"
 
+# ── Copy referee-review skill ──────────────────────────────────────
+REFEREE_DIR="${SMITH_PROFILE}/skills/referee-review"
+mkdir -p "${REFEREE_DIR}/references"
+cp "${SMITH_SRC}/skills/referee-review/SKILL.md" "${REFEREE_DIR}/SKILL.md" 2>/dev/null || true
+cp "${SMITH_SRC}/skills/referee-review/references/verification-protocol.md" \
+   "${REFEREE_DIR}/references/verification-protocol.md" 2>/dev/null || true
+echo "✓ referee-review skill copied"
+
 # ── Copy templates ──────────────────────────────────────────────────
 echo ""
 echo "── Copying templates ───────────────────────────────"
 mkdir -p "${SMITH_PROFILE}/templates"
 cp "${SMITH_SRC}/templates/profiles.yaml" "${SMITH_PROFILE}/templates/profiles.yaml"
 cp "${SMITH_SRC}/templates/skill-recommendations.yaml" "${SMITH_PROFILE}/templates/skill-recommendations.yaml"
-echo "✓ Templates copied (6 profile templates + skill recommender)"
+echo "✓ Templates copied (7 profile templates + skill recommender)"
 
 # ── Copy profile.yaml ──────────────────────────────────────────────
 echo ""
