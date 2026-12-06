@@ -220,6 +220,12 @@ See `smith/skills/referee-review/SKILL.md` for the full workflow and
 `smith/skills/referee-review/references/verification-protocol.md` for the
 protocol behind the rules.
 
+> **Prerequisite:** Hermes's review lane always preloads the `sdlc-review`
+> skill for the reviewer. The `referee` template includes it in its skills
+> list; a reviewer profile without it crashes with
+> `kanban_skills_unavailable` before the referee runs. Confirm with
+> `hermes -p referee skills list | grep sdlc-review`.
+
 ### Team Manager Mode — Fleet Overview
 
 ```bash

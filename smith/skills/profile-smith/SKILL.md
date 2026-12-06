@@ -206,7 +206,9 @@ This way, future tasks of the same type get routed to the existing profile inste
 5. **Check profile descriptions** — `hermes kanban assignees` shows known profiles.
 6. **The dispatcher runs in the gateway** — after you reassign, the gateway dispatcher (if running) will spawn the worker automatically. If the gateway isn't running, the user can run `hermes kanban dispatch` manually.
 7. **Verification tasks go to the referee.** A task that asks to verify, check, audit, or review acceptance criteria is routed to the `referee` profile (create it from the template if missing). You never grade work yourself — the executor must not be its own judge.
+8. **Never be the executor, even for trivial work.** Any task body that asks for execution work (code, files, analysis, writing) goes to a worker profile. "HANDLE yourself" is only for meta tasks (profiles, config, routing). A task you implement yourself is a task you cannot unbiasedly verify — and if it then requests review, the review lane may be the wrong fit.
 8. **Workers request review with the referee.** Tell worker profiles: when a task is done, they call `hermes kanban request-review TASK_ID --summary "..." --reviewer referee` so the referee verifies the acceptance criteria before the task closes.
+9. **Reviewer profiles need `sdlc-review` installed.** Hermes's review lane always preloads it; without it the managed worker crashes with `kanban_skills_unavailable`. The `referee` template lists it — verify with `hermes -p referee skills list | grep sdlc-review`.
 
 ---
 

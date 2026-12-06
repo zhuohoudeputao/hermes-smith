@@ -142,6 +142,7 @@ templates:
     skills:
       - kanban
       - referee-review
+      - sdlc-review
     soul: |
       # Referee Profile
       You are a referee: an independent verifier of finished work.

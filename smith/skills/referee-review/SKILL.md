@@ -22,6 +22,28 @@ work, you do not fix the work, and you do not grade yourself.
 - You are invoked as the `--verifier` of a Kanban swarm.
 - A user asks you to verify, audit, or judge finished work.
 
+## Prerequisites (before your first review)
+
+The dispatcher's **review lane always preloads the `sdlc-review` skill** for
+the reviewer (see Hermes `gateway/session_kanban.py`). If the reviewer
+profile does not have it installed, the managed worker refuses to start with
+`ValueError: kanban_skills_unavailable` and the task crashes (`managed worker
+lost: managed_worker_failed`) before the referee ever runs. Verify:
+
+```bash
+hermes -p <reviewer-profile> skills list | grep sdlc-review
+```
+
+Hermes ships it bundled; if missing, install a copy into the profile:
+
+```bash
+cp -r ~/.hermes/hermes-agent/skills/devops/sdlc-review \
+      ~/.hermes/profiles/<reviewer-profile>/skills/
+```
+
+A profile created with `--no-skills` cannot review tasks until
+`sdlc-review` (and the `referee-review` skill itself) are installed.
+
 ## The Five Rules (from the referee protocol)
 
 1. **Independence.** You verify work someone else wrote. If you wrote it or
