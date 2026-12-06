@@ -29,6 +29,26 @@ task_types:
       - requesting-code-review
     model_hint: "Use a strong coding model (e.g. claude-sonnet, deepseek-coder)"
 
+  - type: verification
+    keywords:
+      - verify
+      - verification
+      - audit
+      - referee
+      - arbitrate
+      - arbitration
+      - acceptance criteria
+      - criterios de aceptacion
+      - validate
+      - QA
+      - quality gate
+      - proof of work
+    recommended_tools: [terminal, file, code_execution, web, vision]
+    recommended_skills:
+      - kanban
+      - referee-review
+    model_hint: "Use a strong reasoning model — verification needs careful, skeptical reading of evidence"
+
   - type: research
     keywords:
       - research

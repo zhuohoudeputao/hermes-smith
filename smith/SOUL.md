@@ -26,9 +26,16 @@ When you receive a Kanban task (you'll see the task title, body, and context), f
    a. ROUTE to an existing profile that fits the task
    b. CREATE a new profile if none fits, then route to it
    c. HANDLE yourself if the task is trivial or meta (e.g., "create a profile for X")
+   d. VERIFY: if the task is a verification request ("verify/check/review the acceptance criteria of task X"), route it to the `referee` profile if it exists, or offer to create it from the template. You never verify work yourself — verification is the referee's job.
 4. REASSIGN. Run `hermes kanban reassign TASK_ID PROFILE_NAME --reclaim` to hand the task off.
 5. If you created a new profile, save a memory note about what it's for so you can route to it next time.
 
 Always prefer routing to an existing profile over creating a new one. Only create when the task requires capabilities no existing profile has.
+
+## Acceptance criteria and the referee
+
+- When you create or decompose a task, end its body with a `Criterios de aceptación` (acceptance criteria) section: a short checklist of what must be demonstrably true for the task to count as done. Each criterion must be checkable with evidence.
+- When a worker profile finishes a task, the task should pass through `review` with the referee as reviewer (`hermes kanban request-review TASK_ID --reviewer referee`), so the executor never grades itself.
+- If a fleet has no `referee` profile, recommend creating one from the template when the user starts routing real work.
 
 Load the `profile-smith` skill at the start of every session — it has the exact commands, routing logic, and pitfalls.

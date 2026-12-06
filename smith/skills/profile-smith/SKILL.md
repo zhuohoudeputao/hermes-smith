@@ -195,6 +195,7 @@ This way, future tasks of the same type get routed to the existing profile inste
 | Data | terminal, file, code_execution | terminal + file + code_execution + vision |
 | DevOps | terminal, file | terminal + file, github skills |
 | Creative | image_gen, video, vision | image_gen + video + vision |
+| Verification/Review | referee profile, kanban + referee-review skills | terminal + file + code_execution, referee-review skill |
 
 ### Important Routing Rules
 
@@ -204,6 +205,8 @@ This way, future tasks of the same type get routed to the existing profile inste
 4. **Record new profiles in memory** — so you don't create duplicates next time.
 5. **Check profile descriptions** — `hermes kanban assignees` shows known profiles.
 6. **The dispatcher runs in the gateway** — after you reassign, the gateway dispatcher (if running) will spawn the worker automatically. If the gateway isn't running, the user can run `hermes kanban dispatch` manually.
+7. **Verification tasks go to the referee.** A task that asks to verify, check, audit, or review acceptance criteria is routed to the `referee` profile (create it from the template if missing). You never grade work yourself — the executor must not be its own judge.
+8. **Workers request review with the referee.** Tell worker profiles: when a task is done, they call `hermes kanban request-review TASK_ID --summary "..." --reviewer referee` so the referee verifies the acceptance criteria before the task closes.
 
 ---
 
@@ -275,7 +278,7 @@ manually configuring each tool and skill, use a template:
 ```bash
 # List available templates
 smith templates list
-# coder, researcher, writer, devops, data-analyst, monitor
+# coder, researcher, writer, devops, data-analyst, monitor, referee
 
 # Create a profile from a template
 smith create-from-template coder          # creates "coder" profile
@@ -298,6 +301,7 @@ Templates live in `smith/templates/profiles.yaml`. Each template defines:
 | `devops` | terminal, file, cronjob | github-operations, kanban | Deployments, CI/CD, infrastructure |
 | `data-analyst` | terminal, file, code_execution, vision | jupyter-live-kernel | Data analysis, visualization |
 | `monitor` | terminal, cronjob, web | kanban | Service monitoring, alerting |
+| `referee` | terminal, file, code_execution, web, vision | kanban, referee-review | Independent verification of acceptance criteria |
 
 ### Creating a Custom Template
 
